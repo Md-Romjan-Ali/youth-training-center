@@ -1,6 +1,3 @@
-const { setServers } = require("node:dns");
-setServers(["8.8.8.8", "8.8.4.4"]);
-
 const express = require('express');
 const app = express();
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
@@ -21,34 +18,33 @@ const client = new MongoClient(uri, {
 });
 
 async function run() {
-    try {
-        // await client.connect();
-        const db = client.db("youth");
-        const registrationCollection = db.collection("regidata");
+    await client.connect();
+    const db = client.db("youth");
+    const registrationCollection = db.collection("regidata");
 
-        app.post('/registration', async (req, res) => {
-            const registrationData = req.body;
-            const result = await registrationCollection.insertOne(registrationData)
-            res.send(result)
-        })
-        app.get('/get/registrationdata/:id', async (req, res) => {
-            const id = req.params.id
-            const query = { _id: new ObjectId(id) };
-            const result = await registrationCollection.findOne(query);
-            res.send(result)
-        })
+    app.post('/registration', async (req, res) => {
+        const registrationData = req.body;
+        const result = await registrationCollection.insertOne(registrationData)
+        res.send(result)
+    })
+    app.get('/get/registrationdata/:id', async (req, res) => {
+        const id = req.params.id
+        const query = { _id: new ObjectId(id) };
+        const result = await registrationCollection.findOne(query);
+        res.send(result)
+    })
 
-        await client.db("admin").command({ ping: 1 });
-        console.log("Pinged your deployment. You successfully connected to MongoDB!");
-    } finally {
-        // await client.close();
-    }
+    await client.db("admin").command({ ping: 1 });
+    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+    app.listen(PORT, () => {
+        console.log(`Server listening on port ${PORT}`);
+    })
 }
-run().catch(console.dir);
+run().catch((error) => {
+    console.error("Failed to start server:", error);
+    process.exitCode = 1;
+});
 
 app.get('/', (req, res) => {
     res.send('hellow world')
-})
-app.listen(PORT, () => {
-    console.log('helllow world two');
 })
