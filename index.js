@@ -5,7 +5,7 @@ const express = require('express');
 const app = express();
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const cors = require('cors')
-const PORT = 5000
+const PORT = process.env.PORT || 5000;
 require('dotenv').config()
 
 app.use(express.json())
@@ -22,7 +22,7 @@ const client = new MongoClient(uri, {
 
 async function run() {
     try {
-        await client.connect();
+        // await client.connect();
         const db = client.db("youth");
         const registrationCollection = db.collection("regidata");
 
